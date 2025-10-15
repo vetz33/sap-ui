@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import Welcome from './Welcome';
-import VehicleInside from './VehicleInside';
-import EntryGranted from './EntryGranted';
-import Checkout from './Checkout';
-import PaymentFailed from './PaymentFailed';
-import ThankYou from './ThankYou';
-import "./App.css"
+import Welcome from "./Welcome";
+import VehicleInside from "./VehicleInside";
+import EntryGranted from "./EntryGranted";
+import Checkout from "./Checkout";
+import PaymentFailed from "./PaymentFailed";
+import ThankYou from "./ThankYou";
+import "./App.css";
 
 type UIState = "home" | "entrance" | "settings" | "profile";
 
@@ -45,7 +45,9 @@ export default function App() {
     // New: trigger a specific UI endpoint
     async function triggerUi(nextUi: UIState) {
         try {
-            const res = await fetch(`http://127.0.0.1:14221/${nextUi}`, { method: "GET" });
+            const res = await fetch(`http://127.0.0.1:14221/${nextUi}`, {
+                method: "GET",
+            });
             const data = await res.json();
             console.log("➡️ Triggered:", data);
             // UI will update via WebSocket broadcast anyway
