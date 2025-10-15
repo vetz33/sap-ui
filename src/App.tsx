@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Welcome from "./Welcome";
 import VehicleInside from "./VehicleInside";
 import EntryGranted from "./EntryGranted";
@@ -9,7 +9,8 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import "./App.css";
 
-type UIState = "home" | "entrance" | "settings" | "profile";
+
+type UIState = "welcome" | "vehicle-inside" | "entry-granted" | "checkout" | "payment-failed" | "thank-you";
 
 export default function App() {
     const [ui, setUi] = useState<UIState | null>(null);
@@ -43,21 +44,6 @@ export default function App() {
 
         return () => ws.close();
     }, []);
-
-    // New: trigger a specific UI endpoint
-    async function triggerUi(nextUi: UIState) {
-        try {
-            const res = await fetch(`http://127.0.0.1:14221/${nextUi}`, {
-                method: "GET",
-            });
-            const data = await res.json();
-            console.log("➡️ Triggered:", data);
-            // UI will update via WebSocket broadcast anyway
-            setUi(data.ui);
-        } catch (e) {
-            console.error("Failed to call endpoint", e);
-        }
-    }
 
     return (
         <section className="flex w-screen h-screen items-center justify-center">
