@@ -27,7 +27,7 @@ export default function VehicleInside() {
                                 Nomor Polisi Kendaraan:
                             </p>
                             <div className="w-full bg-black p-2.5 rounded-2xl">
-                                <div className="min-w-[785px] border border-white flex flex-col justify-center items-center px-[30px] pb-2.5 rounded-2xl">
+                                <div className="border border-white flex flex-col justify-center items-center px-[30px] pb-2.5 rounded-2xl">
                                     <p className="text-[100px] text-white font-bold">
                                         B 1223 GKJ
                                     </p>
