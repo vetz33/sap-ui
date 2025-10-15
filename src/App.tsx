@@ -5,6 +5,8 @@ import EntryGranted from "./EntryGranted";
 import Checkout from "./Checkout";
 import PaymentFailed from "./PaymentFailed";
 import ThankYou from "./ThankYou";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 import "./App.css";
 
 type UIState = "home" | "entrance" | "settings" | "profile";
@@ -58,7 +60,19 @@ export default function App() {
     }
 
     return (
-        <div>
+        <section className="flex w-screen h-screen items-center justify-center">
+            <Header />
+            <video
+                className="absolute top-0 left-0 w-full h-full object-cover"
+                autoPlay
+                muted
+                loop
+                playsInline
+            >
+                <source src="/videos/background.mp4" type="video/mp4" />
+                {/* Fallback text for unsupported browsers */}
+                Your browser does not support the video tag.
+            </video>
             {ui === "welcome" && <Welcome />}
             {ui === "vehicle-inside" && <VehicleInside />}
             {ui === "entry-granted" && <EntryGranted />}
@@ -66,6 +80,7 @@ export default function App() {
             {ui === "payment-failed" && <PaymentFailed />}
             {ui === "thank-you" && <ThankYou />}
             {ui === null && <Welcome />}
-        </div>
+            <Footer />
+        </section>
     );
 }

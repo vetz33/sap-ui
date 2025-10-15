@@ -12,6 +12,7 @@
     "app": {
         "windows": [
             {
+                "fullscreen": true,
                 "title": "secure-access-parking-ui-display",
                 "width": 800,
                 "height": 600

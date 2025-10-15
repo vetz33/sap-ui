@@ -1,48 +1,32 @@
-import Footer from "../components/Footer";
-import Navbar from "../components/Navbar";
-
 export default function EntryGranted() {
     return (
-        <div className="w-full max-w-[1920px] mx-auto relative">
-            <img
-                src="/images/bg-welcome.jpg"
-                alt="background"
-                className="object-cover h-screen w-full"
-            />
-            <div className="inset-0 absolute flex flex-col justify-start items-center px-10 pb-5 gap-10">
-                <Navbar />
-                <div className="flex justify-center items-center gap-16">
-                    <div className="min-w-[700px] flex flex-col gap-5 items-center">
-                        <div className="w-full flex flex-col bg-black rounded-2xl">
-                            <p className="text-white text-center p-2">
-                                Gambar Pos Masuk
-                            </p>
-                            <div className="relative w-full">
-                                <img
-                                    src="/images/car-example.jpg"
-                                    alt="car-in"
-                                    className="w-full object-cover h-[250px] rounded-br-2xl rounded-bl-2xl"
-                                />
-                            </div>
-                        </div>
-                        <div className="w-full flex flex-col bg-black rounded-2xl">
-                            <p className="text-white text-center p-2">
-                                Gambar Pos Keluar
-                            </p>
-                            <div className="relative w-full">
-                                <img
-                                    src="/images/car-with-person.jpg"
-                                    alt="car-in"
-                                    className="w-full object-cover h-[250px] rounded-br-2xl rounded-bl-2xl"
-                                />
-                            </div>
-                        </div>
+        <div className="absolute left-[60px] right-[60px] top-[180px] bottom-36 mx-auto">
+            <div className="flex justify-center h-[calc(100vh-330px)] items-start gap-16">
+                <div className="w-fit h-full grid grid-rows-2 gap-5 rounded-2xl">
+                    <div className="w-full flex flex-col bg-black rounded-2xl overflow-hidden">
+                        <p className="text-white text-center p-2">Gambar Pos Masuk</p>
+                        <img
+                            src="/images/car-example.jpg"
+                            alt="car-in"
+                            className="w-full aspect-[2] object-cover"
+                        />
                     </div>
-                    <div className="max-w-[850px] flex flex-col gap-10 items-center">
+
+                    <div className="w-full flex flex-col bg-black rounded-2xl overflow-hidden">
+                        <p className="text-white text-center p-2">Gambar Pos Keluar</p>
+                        <img
+                            src="/images/car-with-person.jpg"
+                            alt="car-out"
+                            className="w-full aspect-[2] object-cover"
+                        />
+                    </div>
+                </div>
+                <div className="flex flex-1 h-full justify-center items-center gap-16">
+                    <div className="flex flex-col gap-10 items-center">
                         <p className="text-[#2E2E2E] text-6xl leading-20 text-center font-bold">
-                            SILAHKAN MASUK
+                            SILAKAN MASUK
                         </p>
-                        <div className="flex flex-col gap-10">
+                        <div className="w-full flex flex-col gap-10">
                             <div className="flex flex-col gap-2.5">
                                 <p className="font-bold text-[#2E2E2E] text-2xl">
                                     Nomor Polisi Kendaraan:
@@ -63,13 +47,12 @@ export default function EntryGranted() {
                                 <p className="text-6xl font-bold">Rp 7.000</p>
                             </div>
                         </div>
-                        <p className="px-5 text-3xl font-bold text-[#E51E1E]">
+                        <p className="text-3xl font-bold text-[#E51E1E]">
                             Mohon maaf, saldo anda sudah rendah. Jangan lupa
                             untuk top up kartu anda.
                         </p>
                     </div>
                 </div>
-                <Footer />
             </div>
         </div>
     );

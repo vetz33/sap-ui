@@ -1,6 +1,6 @@
-export default function Navbar() {
+export default function Header() {
     return (
-        <div className="w-full flex justify-between items-center">
+        <div className="fixed top-[60px] left-[60px] right-[60px] flex justify-between items-center z-50">
             <div className="relative">
                 <img
                     src="/images/sap-logo.svg"
