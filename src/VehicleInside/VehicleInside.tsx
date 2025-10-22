@@ -1,4 +1,18 @@
-export default function VehicleInside() {
+type VehicleData = {
+    image: string;
+    big_plate: string;
+    small_plate: string;
+    receipt_id: string;
+    entry_at: string;
+} | null;
+
+export default function VehicleInside({ data }: { data?: VehicleData }) {
+    const imageSrc = data?.image && data.image.length > 0 ? data!.image : "/images/car-example.jpg";
+    const bigPlate = data?.big_plate ?? "B 1 SAP";
+    const smallPlate = data?.small_plate ?? "00 00";
+    const receiptId = data?.receipt_id ?? "<No Receipt Id Given>";
+    const entryAt = data?.entry_at ?? "<No Date Given>";
+
     return (
         <div className="absolute left-[60px] right-[60px] top-[180px] bottom-36 mx-auto flex">
             <div className="flex w-full my-auto gap-16">
@@ -28,10 +42,10 @@ export default function VehicleInside() {
                             <div className="w-full bg-black p-2.5 rounded-2xl">
                                 <div className="border border-white flex flex-col justify-center items-center px-[30px] pb-2.5 rounded-2xl">
                                     <p className="text-[100px] text-white font-bold">
-                                        B 1223 GKJ
+                                        {bigPlate}
                                     </p>
                                     <p className="text-3xl text-white font-bold">
-                                        02 29
+                                        {smallPlate}
                                     </p>
                                 </div>
                             </div>
@@ -41,13 +55,13 @@ export default function VehicleInside() {
                                 Nomor Nota:
                             </p>
                             <p className="text-[40px] font-bold">
-                                1223488726100002
+                                {receiptId}
                             </p>
                         </div>
                         <div className="flex flex-col text-[#2E2E2E] gap-2.5">
                             <p className="font-bold text-2xl">Jam Masuk:</p>
                             <p className="text-[40px] font-bold">
-                                25-07-25 09:44
+                                {entryAt}
                             </p>
                         </div>
                     </div>

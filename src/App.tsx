@@ -9,14 +9,31 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import "./App.css";
 
-
 type UIState = "welcome" | "vehicle-inside" | "entry-granted" | "checkout" | "payment-failed" | "thank-you";
+
+type VehicleData = {
+    image: string;
+    small_plate: string;
+    big_plate: string;
+    receipt_id: string;
+    entry_at: string;
+};
+
+type EntryGrantedData = {
+    image1: string,
+    image2: string,
+    big_plate: string,
+    small_plate: string,
+    balance: string,
+    warning: string,
+};
 
 export default function App() {
     const [ui, setUi] = useState<UIState | null>(null);
+    const [vehicleData, setVehicleData] = useState<VehicleData | null>(null);
+    const [entryGrantedData, setEntryGrantedData] = useState<EntryGrantedData | null>(null);
     const wsRef = useRef<WebSocket | null>(null);
 
-    // Connect to WebSocket
     useEffect(() => {
         const ws = new WebSocket("ws://127.0.0.1:14221/ws");
         wsRef.current = ws;
@@ -28,7 +45,29 @@ export default function App() {
                 const data = JSON.parse(ev.data);
                 if (data && data.ui) {
                     setUi(data.ui as UIState);
-                    console.log("Received broadcast:", data);
+                    setVehicleData(null);
+                    setEntryGrantedData(null);
+
+                    if (data.ui === "vehicle-inside" && data.data) {
+                        setVehicleData({
+                            image: String(data.data.image ?? ""),
+                            big_plate: String(data.data.big_plate ?? ""),
+                            small_plate: String(data.data.small_plate ?? ""),
+                            receipt_id: String(data.data.receipt_id ?? ""),
+                            entry_at: String(data.data.entry_at ?? ""),
+                        });
+                    }
+
+                    if (data.ui === "entry-granted" && data.data) {
+                        setEntryGrantedData({
+                            image1: String(data.data.image1 ?? ""),
+                            image2: String(data.data.image2 ?? ""),
+                            big_plate: String(data.data.big_plate ?? ""),
+                            small_plate: String(data.data.small_plate ?? ""),
+                            balance: String(data.data.balance ?? ""),
+                            warning: String(data.data.warning ?? ""),
+                        });
+                    }
                 }
             } catch (e) {
                 console.warn("Invalid message", e);
@@ -60,8 +99,8 @@ export default function App() {
                 Your browser does not support the video tag.
             </video>
             {ui === "welcome" && <Welcome />}
-            {ui === "vehicle-inside" && <VehicleInside />}
-            {ui === "entry-granted" && <EntryGranted />}
+            {ui === "vehicle-inside" && <VehicleInside data={vehicleData} />}
+            {ui === "entry-granted" && <EntryGranted data={entryGrantedData}/>}
             {ui === "checkout" && <Checkout />}
             {ui === "payment-failed" && <PaymentFailed />}
             {ui === "thank-you" && <ThankYou />}
