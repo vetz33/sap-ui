@@ -1,4 +1,3 @@
-
 export default function VehicleInside() {
     return (
         <div className="absolute left-[60px] right-[60px] top-[180px] bottom-36 mx-auto flex">
@@ -15,7 +14,7 @@ export default function VehicleInside() {
                             <img
                                 src="/images/car-example.jpg"
                                 alt="car-in"
-                                className="object-cover aspect-[2] rounded-br-2xl rounded-bl-2xl"
+                                className="object-cover aspect-[4/3] rounded-br-2xl rounded-bl-2xl"
                             />
                         </div>
                     </div>

@@ -8,7 +8,7 @@ export default function Checkout() {
                         <img
                             src="/images/car-example.jpg"
                             alt="car-in"
-                            className="w-full aspect-[2] object-cover"
+                            className="w-full aspect-[4/3] object-cover"
                         />
                     </div>
 
@@ -17,7 +17,7 @@ export default function Checkout() {
                         <img
                             src="/images/car-with-person.jpg"
                             alt="car-out"
-                            className="w-full aspect-[2] object-cover"
+                            className="w-full aspect-[4/3] object-cover"
                         />
                     </div>
                 </div>
