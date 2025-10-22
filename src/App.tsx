@@ -9,7 +9,13 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import "./App.css";
 
-type UIState = "welcome" | "vehicle-inside" | "entry-granted" | "checkout" | "payment-failed" | "thank-you";
+type UIState =
+    | "welcome"
+    | "vehicle-inside"
+    | "entry-granted"
+    | "checkout"
+    | "payment-failed"
+    | "thank-you";
 
 type VehicleData = {
     image: string;
@@ -20,18 +26,32 @@ type VehicleData = {
 };
 
 type EntryGrantedData = {
-    image1: string,
-    image2: string,
-    big_plate: string,
-    small_plate: string,
-    balance: string,
-    warning: string,
+    image1: string;
+    image2: string;
+    big_plate: string;
+    small_plate: string;
+    balance: string;
+    warning: string;
+};
+
+type CheckoutData = {
+    image1: string;
+    image2: string;
+    post: string;
+    plate: string;
+    entry_at: string;
+    exit_at: string;
+    duration: string;
+    tariff: string;
+    payment_qris: string;
 };
 
 export default function App() {
     const [ui, setUi] = useState<UIState | null>(null);
     const [vehicleData, setVehicleData] = useState<VehicleData | null>(null);
-    const [entryGrantedData, setEntryGrantedData] = useState<EntryGrantedData | null>(null);
+    const [CheckoutData, setCheckoutData] = useState<CheckoutData | null>(null);
+    const [entryGrantedData, setEntryGrantedData] =
+        useState<EntryGrantedData | null>(null);
     const wsRef = useRef<WebSocket | null>(null);
 
     useEffect(() => {
@@ -47,6 +67,7 @@ export default function App() {
                     setUi(data.ui as UIState);
                     setVehicleData(null);
                     setEntryGrantedData(null);
+                    setCheckoutData(null);
 
                     if (data.ui === "vehicle-inside" && data.data) {
                         setVehicleData({
@@ -66,6 +87,19 @@ export default function App() {
                             small_plate: String(data.data.small_plate ?? ""),
                             balance: String(data.data.balance ?? ""),
                             warning: String(data.data.warning ?? ""),
+                        });
+                    }
+                    if (data.ui === "checkout" && data.data) {
+                        setCheckoutData({
+                            image1: String(data.data.image1 ?? ""),
+                            image2: String(data.data.image2 ?? ""),
+                            post: String(data.data.post ?? ""),
+                            plate: String(data.data.plate ?? ""),
+                            entry_at: String(data.data.entry_at ?? ""),
+                            exit_at: String(data.data.exit_at ?? ""),
+                            duration: String(data.data.duration ?? ""),
+                            tariff: String(data.data.tariff ?? ""),
+                            payment_qris: String(data.data.payment_qris),
                         });
                     }
                 }
@@ -100,8 +134,8 @@ export default function App() {
             </video>
             {ui === "welcome" && <Welcome />}
             {ui === "vehicle-inside" && <VehicleInside data={vehicleData} />}
-            {ui === "entry-granted" && <EntryGranted data={entryGrantedData}/>}
-            {ui === "checkout" && <Checkout />}
+            {ui === "entry-granted" && <EntryGranted data={entryGrantedData} />}
+            {ui === "checkout" && <Checkout data={CheckoutData} />}
             {ui === "payment-failed" && <PaymentFailed />}
             {ui === "thank-you" && <ThankYou />}
             {ui === null && <Welcome />}
