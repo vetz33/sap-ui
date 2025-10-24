@@ -8,6 +8,7 @@ import ThankYou from "./ThankYou";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import "./App.css";
+import useAutoTheme from "./hooks/useAutoTheme";
 
 type UIState =
     | "welcome"
@@ -53,6 +54,8 @@ export default function App() {
     const [entryGrantedData, setEntryGrantedData] =
         useState<EntryGrantedData | null>(null);
     const wsRef = useRef<WebSocket | null>(null);
+
+    const isDarkMode = useAutoTheme();
 
     useEffect(() => {
         const ws = new WebSocket("ws://127.0.0.1:14221/ws");
@@ -119,7 +122,9 @@ export default function App() {
     }, []);
 
     return (
-        <section className="flex w-screen h-screen items-center justify-center">
+        <section
+            className={`flex w-screen h-screen items-center justify-center`}
+        >
             <Header />
             <video
                 className="absolute top-0 left-0 w-full h-full object-cover"
@@ -132,6 +137,11 @@ export default function App() {
                 {/* Fallback text for unsupported browsers */}
                 Your browser does not support the video tag.
             </video>
+            <div
+                className={`absolute top-0 left-0 w-full h-full ${
+                    isDarkMode && "bg-black/70"
+                } pointer-events-none`}
+            ></div>
             {ui === "welcome" && <Welcome />}
             {ui === "vehicle-inside" && <VehicleInside data={vehicleData} />}
             {ui === "entry-granted" && <EntryGranted data={entryGrantedData} />}

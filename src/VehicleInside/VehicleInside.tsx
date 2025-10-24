@@ -1,3 +1,5 @@
+import useAutoTheme from "../hooks/useAutoTheme";
+
 type VehicleData = {
     image: string;
     big_plate: string;
@@ -7,18 +9,28 @@ type VehicleData = {
 } | null;
 
 export default function VehicleInside({ data }: { data?: VehicleData }) {
-    const imageSrc = data?.image && data.image.length > 0 ? data!.image : "/images/car-example.jpg";
+    const imageSrc =
+        data?.image && data.image.length > 0
+            ? data!.image
+            : "/images/car-example.jpg";
     const bigPlate = data?.big_plate ?? "B 1 SAP";
     const smallPlate = data?.small_plate ?? "00 00";
     const receiptId = data?.receipt_id ?? "<No Receipt Id Given>";
     const entryAt = data?.entry_at ?? "<No Date Given>";
+    const isDarkMode = useAutoTheme();
 
     return (
         <div className="absolute left-[60px] right-[60px] top-[180px] bottom-36 mx-auto flex">
             <div className="flex w-full my-auto gap-16">
                 <div className="flex flex-col gap-5 items-center">
-                    <p className="font-bold text-[40px] text-[#2E2E2E] text-center">
-                        MAAF, KENDARAAN<br/>ANDA MASIH DI DALAM
+                    <p
+                        className={`font-bold text-[40px] ${
+                            isDarkMode && "text-white"
+                        } text-[#2E2E2E] text-center`}
+                    >
+                        MAAF, KENDARAAN
+                        <br />
+                        ANDA MASIH DI DALAM
                     </p>
                     <div className="flex flex-col bg-black rounded-2xl">
                         <p className="text-white text-center p-2">
@@ -28,7 +40,7 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
                             <img
                                 src="/images/car-example.jpg"
                                 alt="car-in"
-                                className="object-cover aspect-[4/3] rounded-br-2xl rounded-bl-2xl"
+                                className="object-cover h-[400px] aspect-[2/1] rounded-br-2xl rounded-bl-2xl"
                             />
                         </div>
                     </div>
@@ -36,7 +48,11 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
                 <div className="flex-1 flex flex-col gap-10">
                     <div className="flex flex-col gap-10">
                         <div className="flex flex-col gap-2.5">
-                            <p className="font-bold text-[#2E2E2E] text-2xl">
+                            <p
+                                className={`font-bold text-[#2E2E2E] ${
+                                    isDarkMode && "text-white"
+                                } text-2xl`}
+                            >
                                 Nomor Polisi Kendaraan:
                             </p>
                             <div className="w-full bg-black p-2.5 rounded-2xl">
@@ -50,19 +66,21 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
                                 </div>
                             </div>
                         </div>
-                        <div className="flex flex-col text-[#2E2E2E] gap-2.5">
-                            <p className="font-bold text-2xl">
-                                Nomor Nota:
-                            </p>
-                            <p className="text-[40px] font-bold">
-                                {receiptId}
-                            </p>
+                        <div
+                            className={`flex flex-col ${
+                                isDarkMode && "text-white"
+                            } text-[#2E2E2E] gap-2.5`}
+                        >
+                            <p className="font-bold text-2xl">Nomor Nota:</p>
+                            <p className="text-[40px] font-bold">{receiptId}</p>
                         </div>
-                        <div className="flex flex-col text-[#2E2E2E] gap-2.5">
+                        <div
+                            className={`flex flex-col ${
+                                isDarkMode && "text-white"
+                            } text-[#2E2E2E] gap-2.5`}
+                        >
                             <p className="font-bold text-2xl">Jam Masuk:</p>
-                            <p className="text-[40px] font-bold">
-                                {entryAt}
-                            </p>
+                            <p className="text-[40px] font-bold">{entryAt}</p>
                         </div>
                     </div>
                 </div>

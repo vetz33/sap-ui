@@ -1,3 +1,5 @@
+import useAutoTheme from "../hooks/useAutoTheme";
+
 type EntryGrantedData = {
     image1: string;
     image2: string;
@@ -11,6 +13,7 @@ export default function EntryGranted({
 }: {
     data: EntryGrantedData | null;
 }) {
+    const isDarkMode = useAutoTheme();
     const splitSmallPlate = (plate: string) => {
         if (!plate || plate.length < 4) return { first: "00", second: "00" };
 
@@ -50,12 +53,20 @@ export default function EntryGranted({
                 </div>
                 <div className="flex flex-1 h-full justify-center items-start gap-16">
                     <div className="flex flex-col gap-10 items-center">
-                        <p className="text-[#2E2E2E] text-6xl leading-20 text-center font-bold">
+                        <p
+                            className={`text-[#2E2E2E] ${
+                                isDarkMode && "text-white"
+                            } text-6xl leading-20 text-center font-bold`}
+                        >
                             SILAKAN MASUK
                         </p>
                         <div className="w-full flex flex-col gap-10">
                             <div className="flex flex-col gap-2.5">
-                                <p className="font-bold text-[#2E2E2E] text-2xl">
+                                <p
+                                    className={`font-bold ${
+                                        isDarkMode && "text-white"
+                                    } text-[#2E2E2E] text-2xl`}
+                                >
                                     Nomor Polisi Kendaraan:
                                 </p>
                                 <div className="w-full bg-black p-2.5 rounded-2xl">
@@ -70,7 +81,11 @@ export default function EntryGranted({
                                     </div>
                                 </div>
                             </div>
-                            <div className="flex flex-col text-[#2E2E2E] gap-2.5">
+                            <div
+                                className={`flex flex-col ${
+                                    isDarkMode && "text-white"
+                                } text-[#2E2E2E] gap-2.5`}
+                            >
                                 <p className="font-bold text-2xl">Saldo:</p>
                                 <p className="text-6xl font-bold">
                                     {Number(data?.balance).toLocaleString(

@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import useAutoTheme from "../hooks/useAutoTheme";
 
 type CheckoutData = {
     image1: string;
@@ -14,6 +15,7 @@ type CheckoutData = {
 };
 
 export default function Checkout({ data }: { data: CheckoutData | null }) {
+    const isDarkMode = useAutoTheme();
     const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
 
     const formatDateTime = (dateTimeStr: string) => {
@@ -90,7 +92,13 @@ export default function Checkout({ data }: { data: CheckoutData | null }) {
                                 Detail Parkir
                             </p>
                         </div>
-                        <div className="bg-white px-10 pt-5 pb-5 flex flex-col gap-10 h-full rounded-br-2xl rounded-bl-2xl">
+                        <div
+                            className={`px-10 pt-5 pb-5 flex flex-col gap-10 h-full rounded-br-2xl rounded-bl-2xl ${
+                                isDarkMode
+                                    ? "bg-gradient-to-br from-gray-800 to-gray-900 text-gray-100"
+                                    : "bg-white"
+                            }`}
+                        >
                             <div className="flex flex-col gap-4">
                                 <div className="flex flex-col text-xl gap-2.5">
                                     <label className="font-bold">POS:</label>
@@ -147,7 +155,13 @@ export default function Checkout({ data }: { data: CheckoutData | null }) {
                                 <span className="font-bold">QRIS</span>
                             </p>
                         </div>
-                        <div className="bg-white px-10 pb-10 flex flex-col justify-center items-center gap-[36px] h-full rounded-br-2xl rounded-bl-2xl">
+                        <div
+                            className={`${
+                                isDarkMode
+                                    ? "bg-gradient-to-br from-gray-800 to-gray-900 text-gray-100"
+                                    : "bg-white"
+                            } px-10 pb-10 flex flex-col justify-center items-center gap-[36px] h-full rounded-br-2xl rounded-bl-2xl`}
+                        >
                             <div className="flex flex-col gap-5 my-auto">
                                 <div className="relative">
                                     {qrCodeUrl && (
