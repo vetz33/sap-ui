@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import useAutoTheme from "../hooks/useAutoTheme";
 
-export default function Footer() {
+type ConfigData = {
+    pos_name: string;
+} | null;
+
+export default function Footer({ data }: { data?: ConfigData }) {
     const [time, setTime] = useState("");
     const isDarkMode = useAutoTheme();
+
+    const pos_name = data?.pos_name ?? "";
 
     useEffect(() => {
         const updateTime = () => {
@@ -22,7 +28,7 @@ export default function Footer() {
     return (
         <div className="fixed bottom-10 left-[60px] right-[60px] w-full flex justify-start items-start">
             <p className={`${isDarkMode && "text-white"} font-medium text-3xl`}>
-                Monitor 1 (Selatan) Citra 6 Area Blue Ginger - {time}
+                {pos_name} - {time}
             </p>
         </div>
     );

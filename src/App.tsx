@@ -7,6 +7,8 @@ import PaymentFailed from "./PaymentFailed";
 import ThankYou from "./ThankYou";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import DatabaseSetup from "./DatabaseSetup";
+import ConfigSelection from "./ConfigSelection";
 import "./App.css";
 import useAutoTheme from "./hooks/useAutoTheme";
 
@@ -17,6 +19,17 @@ type UIState =
     | "checkout"
     | "payment-failed"
     | "thank-you";
+
+type DatabaseSetupData = {
+    username: string;
+    password: string;
+    database_name: string;
+};
+
+type ConfigData = {
+    name: string;
+    pos_name: string;
+};
 
 type VehicleData = {
     image: string;
@@ -49,15 +62,83 @@ type CheckoutData = {
 
 export default function App() {
     const [ui, setUi] = useState<UIState | null>(null);
+    const [configData, setConfigData] = useState<ConfigData | null>(null);
     const [vehicleData, setVehicleData] = useState<VehicleData | null>(null);
-    const [CheckoutData, setCheckoutData] = useState<CheckoutData | null>(null);
+    const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
     const [entryGrantedData, setEntryGrantedData] =
         useState<EntryGrantedData | null>(null);
+    const [configNames, setConfigNames] = useState<string[]>([]);
+    const [posNames, setPosNames] = useState<string[]>([]);
+    const [showConfigSelection, setShowConfigSelection] = useState(false);
     const wsRef = useRef<WebSocket | null>(null);
 
     const isDarkMode = useAutoTheme();
 
-    useEffect(() => {
+    const handleDatabaseSetup = async (username: string, password: string, database: string) => {
+        try {
+            const response = await fetch("http://127.0.0.1:14221/setup", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ username, password, database }),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Store the config and pos names for selection
+                setConfigNames(result.config_names || []);
+                setPosNames(result.pos_names || []);
+                setShowConfigSelection(true);
+                return { success: true };
+            } else {
+                return { success: false, message: result.message };
+            }
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Connection failed"
+            };
+        }
+    };
+
+    const handleConfigSelection = async (configName: string, posName: string) => {
+        try {
+            const response = await fetch("http://127.0.0.1:14221/select-config", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ config_name: configName, pos_name: posName }),
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Set config data immediately
+                setConfigData({
+                    name: configName,
+                    pos_name: posName
+                });
+                setShowConfigSelection(false);
+                // Initialize WebSocket after config selection
+                initializeWebSocket();
+                // Navigate to welcome screen
+                setUi("welcome");
+                return { success: true };
+            } else {
+                return { success: false, message: result.message };
+            }
+        } catch (error) {
+            return {
+                success: false,
+                message: error instanceof Error ? error.message : "Selection failed"
+            };
+        }
+    };
+
+    const initializeWebSocket = () => {
         const ws = new WebSocket("ws://127.0.0.1:14221/ws");
         wsRef.current = ws;
 
@@ -67,6 +148,18 @@ export default function App() {
             try {
                 const data = JSON.parse(ev.data);
                 if (data && data.ui) {
+                    if (data.ui === "config" && data.data) {
+                        // Update config data if it comes from backend
+                        // but don't override if already set from selection
+                        if (!configData && data.data.name && data.data.pos_name) {
+                            setConfigData({
+                                name: String(data.data.name),
+                                pos_name: String(data.data.pos_name)
+                            });
+                        }
+                        return;
+                    }
+
                     setUi(data.ui as UIState);
                     setVehicleData(null);
                     setEntryGrantedData(null);
@@ -117,39 +210,57 @@ export default function App() {
         };
 
         ws.onerror = (err) => console.error("WS error", err);
+    };
 
-        return () => ws.close();
+    useEffect(() => {
+        return () => {
+            if (wsRef.current) {
+                wsRef.current.close();
+            }
+        };
     }, []);
 
     return (
         <section
             className={`flex w-screen h-screen items-center justify-center`}
         >
-            <Header />
-            <video
-                className="absolute top-0 left-0 w-full h-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-            >
-                <source src="/videos/background.mp4" type="video/mp4" />
-                {/* Fallback text for unsupported browsers */}
-                Your browser does not support the video tag.
-            </video>
-            <div
-                className={`absolute top-0 left-0 w-full h-full ${
-                    isDarkMode && "bg-black/70"
-                } pointer-events-none`}
-            ></div>
-            {ui === "welcome" && <Welcome />}
-            {ui === "vehicle-inside" && <VehicleInside data={vehicleData} />}
-            {ui === "entry-granted" && <EntryGranted data={entryGrantedData} />}
-            {ui === "checkout" && <Checkout data={CheckoutData} />}
-            {ui === "payment-failed" && <PaymentFailed />}
-            {ui === "thank-you" && <ThankYou />}
-            {ui === null && <Welcome />}
-            <Footer />
+            {configData ? (
+                <>
+                    <Header data={configData} />
+                    <video
+                        className="absolute top-0 left-0 w-full h-full object-cover"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                    >
+                        <source src="/videos/background.mp4" type="video/mp4" />
+                        {/* Fallback text for unsupported browsers */}
+                        Your browser does not support the video tag.
+                    </video>
+                    <div
+                        className={`absolute top-0 left-0 w-full h-full ${
+                            isDarkMode && "bg-black/80"
+                        } pointer-events-none`}
+                    />
+                    {ui === "welcome" && <Welcome />}
+                    {ui === "vehicle-inside" && <VehicleInside data={vehicleData} />}
+                    {ui === "entry-granted" && <EntryGranted data={entryGrantedData} />}
+                    {ui === "checkout" && <Checkout data={checkoutData} />}
+                    {ui === "payment-failed" && <PaymentFailed />}
+                    {ui === "thank-you" && <ThankYou />}
+                    {ui === null && <Welcome />}
+                    <Footer />
+                </>
+            ) : showConfigSelection ? (
+                <ConfigSelection
+                    configNames={configNames}
+                    posNames={posNames}
+                    onSelect={handleConfigSelection}
+                />
+            ) : (
+                <DatabaseSetup onSetup={handleDatabaseSetup} />
+            )}
         </section>
     );
 }

@@ -1,7 +1,14 @@
 import useAutoTheme from "../hooks/useAutoTheme";
 
-export default function Header() {
+type ConfigData = {
+    name: string;
+} | null;
+
+export default function Header({ data }: { data?: ConfigData }) {
     const isDarkMode = useAutoTheme();
+
+    const name = data?.name ?? "";
+
     return (
         <div className="fixed top-[60px] left-[60px] right-[60px] flex justify-between items-center z-50">
             <div className="relative">
@@ -16,7 +23,7 @@ export default function Header() {
                     isDarkMode && "text-white"
                 }`}
             >
-                Bursa Efek Jakarta
+                {name}
             </p>
         </div>
     );

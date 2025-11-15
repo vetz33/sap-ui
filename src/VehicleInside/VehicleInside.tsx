@@ -9,15 +9,28 @@ type VehicleData = {
 } | null;
 
 export default function VehicleInside({ data }: { data?: VehicleData }) {
-    const imageSrc =
-        data?.image && data.image.length > 0
-            ? data!.image
-            : "/images/car-example.jpg";
+    const isDarkMode = useAutoTheme();
+
+    // Determine image source: use data image if available, otherwise fallback
+    const getImageSrc = () => {
+        if (!data?.image || data.image.length === 0) {
+            return "/images/car-example.jpg";
+        }
+
+        // Check if image already has data URL prefix
+        if (data.image.startsWith('data:')) {
+            return data.image;
+        }
+
+        // Add data URL prefix if not present
+        return `data:image/jpeg;base64,${data.image}`;
+    };
+
+    const imageSrc = getImageSrc();
     const bigPlate = data?.big_plate ?? "B 1 SAP";
     const smallPlate = data?.small_plate ?? "00 00";
     const receiptId = data?.receipt_id ?? "<No Receipt Id Given>";
     const entryAt = data?.entry_at ?? "<No Date Given>";
-    const isDarkMode = useAutoTheme();
 
     return (
         <div className="absolute left-[60px] right-[60px] top-[180px] bottom-36 mx-auto flex">
@@ -38,9 +51,13 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
                         </p>
                         <div>
                             <img
-                                src="/images/car-example.jpg"
+                                src={imageSrc}
                                 alt="car-in"
                                 className="object-cover h-[400px] aspect-[2/1] rounded-br-2xl rounded-bl-2xl"
+                                onError={(e) => {
+                                    console.error('Image failed to load:', imageSrc.substring(0, 100));
+                                    e.currentTarget.src = "/images/car-example.jpg";
+                                }}
                             />
                         </div>
                     </div>
