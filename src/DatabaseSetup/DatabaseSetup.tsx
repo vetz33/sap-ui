@@ -46,7 +46,7 @@ export default function DatabaseSetup({ onSetup }: DatabaseSetupProps) {
                         required
                         disabled={loading}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
-                        placeholder="root"
+                        placeholder="Database Username"
                     />
                 </div>
 
@@ -62,7 +62,7 @@ export default function DatabaseSetup({ onSetup }: DatabaseSetupProps) {
                         required
                         disabled={loading}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
-                        placeholder="••••••••"
+                        placeholder="Database Password"
                     />
                 </div>
 
@@ -78,7 +78,7 @@ export default function DatabaseSetup({ onSetup }: DatabaseSetupProps) {
                         required
                         disabled={loading}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
-                        placeholder="pt_sap_ui_dashboard"
+                        placeholder="Database Name"
                     />
                 </div>
 
