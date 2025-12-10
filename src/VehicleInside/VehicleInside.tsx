@@ -18,7 +18,7 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
         }
 
         // Check if image already has data URL prefix
-        if (data.image.startsWith('data:')) {
+        if (data.image.startsWith("data:")) {
             return data.image;
         }
 
@@ -28,7 +28,7 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
 
     const imageSrc = getImageSrc();
     const bigPlate = data?.big_plate ?? "B 1 SAP";
-    const smallPlate = data?.small_plate ?? "00 00";
+    // const smallPlate = data?.small_plate ?? "00 00";
     const receiptId = data?.receipt_id ?? "<No Receipt Id Given>";
     const entryAt = data?.entry_at ?? "<No Date Given>";
 
@@ -55,8 +55,12 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
                                 alt="car-in"
                                 className="object-cover h-[400px] aspect-[2/1] rounded-br-2xl rounded-bl-2xl"
                                 onError={(e) => {
-                                    console.error('Image failed to load:', imageSrc.substring(0, 100));
-                                    e.currentTarget.src = "/images/car-example.jpg";
+                                    console.error(
+                                        "Image failed to load:",
+                                        imageSrc.substring(0, 100)
+                                    );
+                                    e.currentTarget.src =
+                                        "/images/car-example.jpg";
                                 }}
                             />
                         </div>
@@ -77,9 +81,9 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
                                     <p className="text-[100px] text-white font-bold">
                                         {bigPlate}
                                     </p>
-                                    <p className="text-3xl text-white font-bold">
+                                    {/* <p className="text-3xl text-white font-bold">
                                         {smallPlate}
-                                    </p>
+                                    </p> */}
                                 </div>
                             </div>
                         </div>

@@ -20,11 +20,11 @@ type UIState =
     | "payment-failed"
     | "thank-you";
 
-type DatabaseSetupData = {
-    username: string;
-    password: string;
-    database_name: string;
-};
+// type DatabaseSetupData = {
+//     username: string;
+//     password: string;
+//     database_name: string;
+// };
 
 type ConfigData = {
     name: string;
@@ -74,7 +74,11 @@ export default function App() {
 
     const isDarkMode = useAutoTheme();
 
-    const handleDatabaseSetup = async (username: string, password: string, database: string) => {
+    const handleDatabaseSetup = async (
+        username: string,
+        password: string,
+        database: string
+    ) => {
         try {
             const response = await fetch("http://127.0.0.1:14221/setup", {
                 method: "POST",
@@ -98,20 +102,32 @@ export default function App() {
         } catch (error) {
             return {
                 success: false,
-                message: error instanceof Error ? error.message : "Connection failed"
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Connection failed",
             };
         }
     };
 
-    const handleConfigSelection = async (configName: string, posName: string) => {
+    const handleConfigSelection = async (
+        configName: string,
+        posName: string
+    ) => {
         try {
-            const response = await fetch("http://127.0.0.1:14221/select-config", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ config_name: configName, pos_name: posName }),
-            });
+            const response = await fetch(
+                "http://127.0.0.1:14221/select-config",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        config_name: configName,
+                        pos_name: posName,
+                    }),
+                }
+            );
 
             const result = await response.json();
 
@@ -119,7 +135,7 @@ export default function App() {
                 // Set config data immediately
                 setConfigData({
                     name: configName,
-                    pos_name: posName
+                    pos_name: posName,
                 });
                 setShowConfigSelection(false);
                 // Initialize WebSocket after config selection
@@ -133,7 +149,8 @@ export default function App() {
         } catch (error) {
             return {
                 success: false,
-                message: error instanceof Error ? error.message : "Selection failed"
+                message:
+                    error instanceof Error ? error.message : "Selection failed",
             };
         }
     };
@@ -151,10 +168,14 @@ export default function App() {
                     if (data.ui === "config" && data.data) {
                         // Update config data if it comes from backend
                         // but don't override if already set from selection
-                        if (!configData && data.data.name && data.data.pos_name) {
+                        if (
+                            !configData &&
+                            data.data.name &&
+                            data.data.pos_name
+                        ) {
                             setConfigData({
                                 name: String(data.data.name),
-                                pos_name: String(data.data.pos_name)
+                                pos_name: String(data.data.pos_name),
                             });
                         }
                         return;
@@ -244,13 +265,17 @@ export default function App() {
                         } pointer-events-none`}
                     />
                     {ui === "welcome" && <Welcome />}
-                    {ui === "vehicle-inside" && <VehicleInside data={vehicleData} />}
-                    {ui === "entry-granted" && <EntryGranted data={entryGrantedData} />}
+                    {ui === "vehicle-inside" && (
+                        <VehicleInside data={vehicleData} />
+                    )}
+                    {ui === "entry-granted" && (
+                        <EntryGranted data={entryGrantedData} />
+                    )}
                     {ui === "checkout" && <Checkout data={checkoutData} />}
                     {ui === "payment-failed" && <PaymentFailed />}
                     {ui === "thank-you" && <ThankYou />}
                     {ui === null && <Welcome />}
-                    <Footer />
+                    <Footer data={configData} />
                 </>
             ) : showConfigSelection ? (
                 <ConfigSelection

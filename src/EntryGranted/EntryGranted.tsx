@@ -14,17 +14,17 @@ export default function EntryGranted({
     data: EntryGrantedData | null;
 }) {
     const isDarkMode = useAutoTheme();
-    const splitSmallPlate = (plate: string) => {
-        if (!plate || plate.length < 4) return { first: "00", second: "00" };
+    // const splitSmallPlate = (plate: string) => {
+    //     if (!plate || plate.length < 4) return { first: "00", second: "00" };
 
-        const cleanPlate = plate.replace(/\s/g, ""); // Remove any spaces
-        const first = cleanPlate.substring(0, 2);
-        const second = cleanPlate.substring(2, 4);
+    //     const cleanPlate = plate.replace(/\s/g, ""); // Remove any spaces
+    //     const first = cleanPlate.substring(0, 2);
+    //     const second = cleanPlate.substring(2, 4);
 
-        return { first, second };
-    };
+    //     return { first, second };
+    // };
 
-    const smallPlate = splitSmallPlate(data?.small_plate || "0229");
+    // const smallPlate = splitSmallPlate(data?.small_plate || "0229");
     return (
         <div className="absolute left-[60px] right-[60px] top-[180px] bottom-36 mx-auto">
             <div className="flex justify-center h-[calc(100vh-330px)] items-start gap-16">
@@ -74,10 +74,10 @@ export default function EntryGranted({
                                         <p className="text-[100px] text-white font-bold">
                                             {data?.big_plate || "B 1223 GKJ"}
                                         </p>
-                                        <p className="text-3xl text-white font-bold">
+                                        {/* <p className="text-3xl text-white font-bold">
                                             {smallPlate.first}{" "}
                                             {smallPlate.second}
-                                        </p>
+                                        </p> */}
                                     </div>
                                 </div>
                             </div>
