@@ -3,7 +3,6 @@ import useAutoTheme from "../hooks/useAutoTheme";
 type VehicleData = {
     image: string;
     big_plate: string;
-    small_plate: string;
     receipt_id: string;
     entry_at: string;
 } | null;

@@ -4,7 +4,6 @@ type EntryGrantedData = {
     image1: string;
     image2: string;
     big_plate: string;
-    small_plate: string;
     balance: string;
     warning: string;
 };

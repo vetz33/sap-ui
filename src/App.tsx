@@ -11,12 +11,14 @@ import DatabaseSetup from "./DatabaseSetup";
 import ConfigSelection from "./ConfigSelection";
 import "./App.css";
 import useAutoTheme from "./hooks/useAutoTheme";
+import Idle from "./Idle";
 
 type UIState =
     | "welcome"
     | "vehicle-inside"
     | "entry-granted"
     | "checkout"
+    | "idle"
     | "payment-failed"
     | "thank-you";
 
@@ -33,7 +35,6 @@ type ConfigData = {
 
 type VehicleData = {
     image: string;
-    small_plate: string;
     big_plate: string;
     receipt_id: string;
     entry_at: string;
@@ -43,7 +44,6 @@ type EntryGrantedData = {
     image1: string;
     image2: string;
     big_plate: string;
-    small_plate: string;
     balance: string;
     warning: string;
 };
@@ -141,7 +141,7 @@ export default function App() {
                 // Initialize WebSocket after config selection
                 initializeWebSocket();
                 // Navigate to welcome screen
-                setUi("welcome");
+                setUi("idle");
                 return { success: true };
             } else {
                 return { success: false, message: result.message };
@@ -190,7 +190,6 @@ export default function App() {
                         setVehicleData({
                             image: String(data.data.image ?? ""),
                             big_plate: String(data.data.big_plate ?? ""),
-                            small_plate: String(data.data.small_plate ?? ""),
                             receipt_id: String(data.data.receipt_id ?? ""),
                             entry_at: String(data.data.entry_at ?? ""),
                         });
@@ -201,7 +200,6 @@ export default function App() {
                             image1: String(data.data.image1 ?? ""),
                             image2: String(data.data.image2 ?? ""),
                             big_plate: String(data.data.big_plate ?? ""),
-                            small_plate: String(data.data.small_plate ?? ""),
                             balance: String(data.data.balance ?? ""),
                             warning: String(data.data.warning ?? ""),
                         });
@@ -264,6 +262,7 @@ export default function App() {
                             isDarkMode && "bg-black/80"
                         } pointer-events-none`}
                     />
+                    {ui === "idle" && <Idle />}
                     {ui === "welcome" && <Welcome />}
                     {ui === "vehicle-inside" && (
                         <VehicleInside data={vehicleData} />

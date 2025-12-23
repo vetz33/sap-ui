@@ -29,7 +29,6 @@ struct SetupPayload {
 struct VehicleInsidePayload {
     image: String,
     big_plate: String,
-    small_plate: String,
     receipt_id: String,
     entry_at: String,
 }
@@ -39,7 +38,6 @@ struct EntryGrantedPayload {
     image1: String,
     image2: String,
     big_plate: String,
-    small_plate: String,
     balance: String,
 
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -285,6 +283,10 @@ fn start_server(
             .route("/welcome", get({
                 let bcast_tx = bcast_tx.clone();
                 move || ui_get_handler(Extension(bcast_tx.clone()), "welcome")
+            }))
+            .route("/idle", get({
+                let bcast_tx = bcast_tx.clone();
+                move || ui_get_handler(Extension(bcast_tx.clone()), "idle")
             }))
             .route("/vehicle-inside", post(vehicle_inside_post))
             .route("/entry-granted", post(entry_granted_post))
