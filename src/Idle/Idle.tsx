@@ -1,3 +1,4 @@
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 
 type IdleData = {
@@ -11,6 +12,18 @@ export default function Idle({ data }: { data: IdleData | null }) {
         data?.video && data.video.length > 0
             ? data.video
             : ["/videos/background.mp4"];
+
+    const getVideoSrc = (path: string): string => {
+        if (path.startsWith("http://") || path.startsWith("https://")) {
+            return path;
+        }
+
+        if (path.startsWith("/")) {
+            return path;
+        }
+
+        return convertFileSrc(path);
+    };
 
     useEffect(() => {
         const videoElement = videoRef.current;
@@ -42,11 +55,13 @@ export default function Idle({ data }: { data: IdleData | null }) {
                 ref={videoRef}
                 className="absolute top-0 left-0 w-full h-full object-cover"
                 autoPlay
-                muted
                 playsInline
                 key={currentVideoIndex}
             >
-                <source src={videos[currentVideoIndex]} type="video/mp4" />
+                <source
+                    src={getVideoSrc(videos[currentVideoIndex])}
+                    type="video/mp4"
+                />
                 Your browser does not support the video tag.
             </video>
         </div>
