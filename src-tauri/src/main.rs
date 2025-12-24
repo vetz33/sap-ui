@@ -57,6 +57,12 @@ struct CheckoutPayload {
     payment_qris: String,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+struct IdlePayload {
+   video: Vec<String>,
+}
+
+
 type DbPoolState = Arc<RwLock<Option<MySqlPool>>>;
 
 // ========== WebSocket Handler ==========
@@ -264,6 +270,17 @@ async fn checkout_post(
     let _ = bcast_tx.send(message.to_string());
     AxumJson(json!({ "ui": "checkout" }))
 }
+async fn idle_post(
+    Extension(bcast_tx): Extension<Arc<broadcast::Sender<String>>>,
+    Json(payload): Json<IdlePayload>,
+) -> AxumJson<Value> {
+    let message = json!({
+        "ui": "idle",
+        "data": payload
+    });
+    let _ = bcast_tx.send(message.to_string());
+    AxumJson(json!({ "ui": "idle" }))
+}
 
 // ========== Server Initialization ==========
 fn start_server(
@@ -284,10 +301,7 @@ fn start_server(
                 let bcast_tx = bcast_tx.clone();
                 move || ui_get_handler(Extension(bcast_tx.clone()), "welcome")
             }))
-            .route("/idle", get({
-                let bcast_tx = bcast_tx.clone();
-                move || ui_get_handler(Extension(bcast_tx.clone()), "idle")
-            }))
+            .route("/idle", post(idle_post))
             .route("/vehicle-inside", post(vehicle_inside_post))
             .route("/entry-granted", post(entry_granted_post))
             .route("/checkout", post(checkout_post))

@@ -76,13 +76,10 @@ export default function VehicleInside({ data }: { data?: VehicleData }) {
                                 Nomor Polisi Kendaraan:
                             </p>
                             <div className="w-full bg-black p-2.5 rounded-2xl">
-                                <div className="border border-white flex flex-col justify-center items-center px-[30px] pb-2.5 rounded-2xl">
+                                <div className="border border-white flex flex-col justify-center items-center px-[30px] rounded-2xl">
                                     <p className="text-[100px] text-white font-bold">
                                         {bigPlate}
                                     </p>
-                                    {/* <p className="text-3xl text-white font-bold">
-                                        {smallPlate}
-                                    </p> */}
                                 </div>
                             </div>
                         </div>

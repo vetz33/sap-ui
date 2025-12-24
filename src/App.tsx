@@ -60,6 +60,10 @@ type CheckoutData = {
     payment_qris: string;
 };
 
+type IdleData = {
+    video: string[];
+};
+
 export default function App() {
     const [ui, setUi] = useState<UIState | null>(null);
     const [configData, setConfigData] = useState<ConfigData | null>(null);
@@ -67,6 +71,7 @@ export default function App() {
     const [checkoutData, setCheckoutData] = useState<CheckoutData | null>(null);
     const [entryGrantedData, setEntryGrantedData] =
         useState<EntryGrantedData | null>(null);
+    const [idleData, setidleData] = useState<IdleData | null>(null);
     const [configNames, setConfigNames] = useState<string[]>([]);
     const [posNames, setPosNames] = useState<string[]>([]);
     const [showConfigSelection, setShowConfigSelection] = useState(false);
@@ -141,7 +146,7 @@ export default function App() {
                 // Initialize WebSocket after config selection
                 initializeWebSocket();
                 // Navigate to welcome screen
-                setUi("idle");
+                setUi("welcome");
                 return { success: true };
             } else {
                 return { success: false, message: result.message };
@@ -183,8 +188,15 @@ export default function App() {
 
                     setUi(data.ui as UIState);
                     setVehicleData(null);
+                    setidleData(null);
                     setEntryGrantedData(null);
                     setCheckoutData(null);
+
+                    if (data.ui === "idle" && data.data) {
+                        setidleData({
+                            video: data.data.video || [],
+                        });
+                    }
 
                     if (data.ui === "vehicle-inside" && data.data) {
                         setVehicleData({
@@ -262,7 +274,7 @@ export default function App() {
                             isDarkMode && "bg-black/80"
                         } pointer-events-none`}
                     />
-                    {ui === "idle" && <Idle />}
+                    {ui === "idle" && <Idle data={idleData} />}
                     {ui === "welcome" && <Welcome />}
                     {ui === "vehicle-inside" && (
                         <VehicleInside data={vehicleData} />
