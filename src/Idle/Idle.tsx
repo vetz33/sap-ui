@@ -17,38 +17,50 @@ export default function Idle({ data }: { data: IdleData | null }) {
         if (path.startsWith("http://") || path.startsWith("https://")) {
             return path;
         }
-
         if (path.startsWith("/")) {
             return path;
         }
-
         return convertFileSrc(path);
+    };
+
+    const getVideoType = (path: string): string => {
+        const ext = path.split(".").pop()?.toLowerCase();
+        const types: Record<string, string> = {
+            mp4: "video/mp4",
+            webm: "video/webm",
+            ogg: "video/ogg",
+            wmv: "video/x-ms-wmv",
+        };
+        return types[ext || ""] || "video/mp4";
     };
 
     useEffect(() => {
         const videoElement = videoRef.current;
         if (!videoElement) return;
+
         const handleVideoEnd = () => {
-            setCurrentVideoIndex(
-                (prevIndex) => (prevIndex + 1) % videos.length
-            );
+            const nextIndex = (currentVideoIndex + 1) % videos.length;
+
+            setCurrentVideoIndex(nextIndex);
+        };
+
+        const handleCanPlay = () => {
+            videoElement.play().catch((error) => {
+                console.error("Error playing video:", error);
+            });
         };
 
         videoElement.addEventListener("ended", handleVideoEnd);
-        return () => {
-            videoElement.removeEventListener("ended", handleVideoEnd);
-        };
-    }, [videos.length]);
-
-    useEffect(() => {
-        const videoElement = videoRef.current;
-        if (!videoElement) return;
+        videoElement.addEventListener("canplay", handleCanPlay);
 
         videoElement.load();
-        videoElement.play().catch((error) => {
-            console.error("Error playing video:", error);
-        });
-    }, [currentVideoIndex]);
+
+        return () => {
+            videoElement.removeEventListener("ended", handleVideoEnd);
+            videoElement.removeEventListener("canplay", handleCanPlay);
+        };
+    }, [currentVideoIndex, videos.length]);
+
     return (
         <div className="fixed inset-0 w-full h-full z-50">
             <video
@@ -60,7 +72,7 @@ export default function Idle({ data }: { data: IdleData | null }) {
             >
                 <source
                     src={getVideoSrc(videos[currentVideoIndex])}
-                    type="video/mp4"
+                    type={getVideoType(videos[currentVideoIndex])}
                 />
                 Your browser does not support the video tag.
             </video>
