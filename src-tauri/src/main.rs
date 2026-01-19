@@ -1,22 +1,22 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use axum::extract::ws::Message;
 use axum::{
-    extract::{Extension, WebSocketUpgrade, Json},
+    body::Bytes,
+    extract::{Extension, Json, WebSocketUpgrade},
+    http::HeaderMap,
     response::Json as AxumJson,
     routing::{get, post},
     Router,
-    body::Bytes,
-    http::HeaderMap,
 };
-use axum::extract::ws::Message;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use sqlx::{mysql::MySqlPoolOptions, MySqlPool};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::sync::{broadcast, RwLock};
 use tower_http::cors::{Any, CorsLayer};
-use sqlx::{mysql::MySqlPoolOptions, MySqlPool};
 
 #[derive(Debug, Serialize, Deserialize)]
 struct SetupPayload {
@@ -59,9 +59,8 @@ struct CheckoutPayload {
 
 #[derive(Debug, Serialize, Deserialize)]
 struct IdlePayload {
-   video: Vec<String>,
+    video: Vec<String>,
 }
-
 
 type DbPoolState = Arc<RwLock<Option<MySqlPool>>>;
 
@@ -297,22 +296,31 @@ fn start_server(
         let app = Router::new()
             .route("/setup", post(setup_database_post))
             .route("/select-config", post(select_config_post))
-            .route("/welcome", get({
-                let bcast_tx = bcast_tx.clone();
-                move || ui_get_handler(Extension(bcast_tx.clone()), "welcome")
-            }))
+            .route(
+                "/welcome",
+                get({
+                    let bcast_tx = bcast_tx.clone();
+                    move || ui_get_handler(Extension(bcast_tx.clone()), "welcome")
+                }),
+            )
             .route("/idle", post(idle_post))
             .route("/vehicle-inside", post(vehicle_inside_post))
             .route("/entry-granted", post(entry_granted_post))
             .route("/checkout", post(checkout_post))
-            .route("/payment-failed", get({
-                let bcast_tx = bcast_tx.clone();
-                move || ui_get_handler(Extension(bcast_tx.clone()), "payment-failed")
-            }))
-            .route("/thank-you", get({
-                let bcast_tx = bcast_tx.clone();
-                move || ui_get_handler(Extension(bcast_tx.clone()), "thank-you")
-            }))
+            .route(
+                "/payment-failed",
+                get({
+                    let bcast_tx = bcast_tx.clone();
+                    move || ui_get_handler(Extension(bcast_tx.clone()), "payment-failed")
+                }),
+            )
+            .route(
+                "/thank-you",
+                get({
+                    let bcast_tx = bcast_tx.clone();
+                    move || ui_get_handler(Extension(bcast_tx.clone()), "thank-you")
+                }),
+            )
             .route("/ws", get(ws_handler))
             .layer(Extension(bcast_tx))
             .layer(Extension(db_pool_state))
@@ -336,6 +344,7 @@ fn main() {
     });
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_fs::init())
         .setup(|_app| Ok(()))
         .invoke_handler(tauri::generate_handler![])
         .run(tauri::generate_context!())

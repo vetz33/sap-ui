@@ -47,17 +47,28 @@ export default function Idle({ data }: { data: IdleData | null }) {
         const handleCanPlay = () => {
             videoElement.play().catch((error) => {
                 console.error("Error playing video:", error);
+                const nextIndex = (currentVideoIndex + 1) % videos.length;
+                if (nextIndex !== currentVideoIndex) {
+                    setCurrentVideoIndex(nextIndex);
+                }
             });
+        };
+        const handleError = (e: Event) => {
+            console.error("Video error:", e);
+            const nextIndex = (currentVideoIndex + 1) % videos.length;
+            setCurrentVideoIndex(nextIndex);
         };
 
         videoElement.addEventListener("ended", handleVideoEnd);
         videoElement.addEventListener("canplay", handleCanPlay);
+        videoElement.addEventListener("error", handleError);
 
         videoElement.load();
 
         return () => {
             videoElement.removeEventListener("ended", handleVideoEnd);
             videoElement.removeEventListener("canplay", handleCanPlay);
+            videoElement.removeEventListener("error", handleError);
         };
     }, [currentVideoIndex, videos.length]);
 
@@ -67,6 +78,7 @@ export default function Idle({ data }: { data: IdleData | null }) {
                 ref={videoRef}
                 className="absolute top-0 left-0 w-full h-full object-cover"
                 autoPlay
+                muted={false}
                 playsInline
                 key={currentVideoIndex}
             >
