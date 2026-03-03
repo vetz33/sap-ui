@@ -315,6 +315,13 @@ fn start_server(
                 }),
             )
             .route(
+                "/payment-failed-low-balance",
+                get({
+                    let bcast_tx = bcast_tx.clone();
+                    move || ui_get_handler(Extension(bcast_tx.clone()), "payment-failed-low-balance")
+                }),
+            )
+            .route(
                 "/thank-you",
                 get({
                     let bcast_tx = bcast_tx.clone();

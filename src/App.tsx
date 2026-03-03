@@ -20,6 +20,7 @@ import ConfigSelection from "./ConfigSelection";
 import "./App.css";
 import useAutoTheme from "./hooks/useAutoTheme";
 import Idle from "./Idle";
+import PaymentFailedLowBalance from "./PaymentFailedLowBalance";
 
 type UIState =
     | "welcome"
@@ -29,6 +30,7 @@ type UIState =
     | "checkout"
     | "idle"
     | "payment-failed"
+    | "payment-failed-low-balance"
     | "thank-you";
 
 // type DatabaseSetupData = {
@@ -512,6 +514,9 @@ export default function App() {
                     )}
                     {ui === "checkout" && <Checkout data={checkoutData} />}
                     {ui === "payment-failed" && <PaymentFailed />}
+                    {ui === "payment-failed-low-balance" && (
+                        <PaymentFailedLowBalance />
+                    )}
                     {ui === "thank-you" && <ThankYou />}
                     {ui === null && <Welcome />}
                     <Footer data={configData} />
