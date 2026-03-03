@@ -7,6 +7,7 @@ import {
     mkdir,
 } from "@tauri-apps/plugin-fs";
 import Welcome from "./Welcome";
+import ExitWelcome from "./ExitWelcome";
 import VehicleInside from "./VehicleInside";
 import EntryGranted from "./EntryGranted";
 import Checkout from "./Checkout";
@@ -22,6 +23,7 @@ import Idle from "./Idle";
 
 type UIState =
     | "welcome"
+    | "exit-welcome"
     | "vehicle-inside"
     | "entry-granted"
     | "checkout"
@@ -501,6 +503,7 @@ export default function App() {
                     />
                     {ui === "idle" && <Idle data={idleData} />}
                     {ui === "welcome" && <Welcome />}
+                    {ui === "exit-welcome" && <ExitWelcome />}
                     {ui === "vehicle-inside" && (
                         <VehicleInside data={vehicleData} />
                     )}

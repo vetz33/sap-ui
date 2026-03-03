@@ -17,7 +17,7 @@ export default function ThankYou() {
                             className="object-contain w-[70px]"
                         />
                         <p className="text-3xl font-bold">
-                            Jangan Lupa Gunakan Sabuk Pengaman
+                            Jangan Lupa Gunakan Sabuk Pengaman / Helm
                         </p>
                     </div>
                     <div className="flex justify-center gap-10">
