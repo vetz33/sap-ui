@@ -303,6 +303,13 @@ fn start_server(
                     move || ui_get_handler(Extension(bcast_tx.clone()), "welcome")
                 }),
             )
+            .route(
+                "/exit-welcome",
+                get({
+                    let bcast_tx = bcast_tx.clone();
+                    move || ui_get_handler(Extension(bcast_tx.clone()), "exit-welcome")
+                }),
+            )
             .route("/idle", post(idle_post))
             .route("/vehicle-inside", post(vehicle_inside_post))
             .route("/entry-granted", post(entry_granted_post))
