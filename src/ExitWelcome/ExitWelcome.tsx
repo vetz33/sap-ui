@@ -16,7 +16,6 @@ export default function ExitWelcome() {
                             isDarkMode && "text-white"
                         }`}
                     >
-                        <span className="font-bold">POS KELUAR.</span>{" "}
                         Silahkan scan tiket atau tempelkan kartu anda.
                     </p>
                 </div>
