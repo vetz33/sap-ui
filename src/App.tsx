@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
     writeTextFile,
     BaseDirectory,
-    remove,
     readTextFile,
     mkdir,
 } from "@tauri-apps/plugin-fs";
@@ -16,7 +15,6 @@ import ThankYou from "./ThankYou";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import DatabaseSetup from "./DatabaseSetup";
-import ConfigSelection from "./ConfigSelection";
 import "./App.css";
 import useAutoTheme from "./hooks/useAutoTheme";
 import Idle from "./Idle";
@@ -45,11 +43,7 @@ type ConfigData = {
 };
 
 type SavedConfig = {
-    serverIp?: string;
-    username: string;
-    password: string;
-    database: string;
-    configName: string;
+    locationName: string;
     posName: string;
 };
 
@@ -84,79 +78,6 @@ type IdleData = {
     video: string[];
 };
 
-const getEncryptionKey = async (): Promise<CryptoKey> => {
-    const keyMaterial = "parking-system-encryption-key-v1";
-    const enc = new TextEncoder();
-    const keyData = enc.encode(keyMaterial);
-
-    const baseKey = await crypto.subtle.importKey(
-        "raw",
-        keyData,
-        { name: "PBKDF2" },
-        false,
-        ["deriveBits", "deriveKey"],
-    );
-
-    return crypto.subtle.deriveKey(
-        {
-            name: "PBKDF2",
-            salt: enc.encode("parking-salt"),
-            iterations: 100000,
-            hash: "SHA-256",
-        },
-        baseKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"],
-    );
-};
-
-const encryptData = async (data: string): Promise<string> => {
-    const key = await getEncryptionKey();
-    const enc = new TextEncoder();
-    const encodedData = enc.encode(data);
-
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-
-    const encryptedData = await crypto.subtle.encrypt(
-        {
-            name: "AES-GCM",
-            iv: iv,
-        },
-        key,
-        encodedData,
-    );
-
-    const combined = new Uint8Array(iv.length + encryptedData.byteLength);
-    combined.set(iv, 0);
-    combined.set(new Uint8Array(encryptedData), iv.length);
-
-    return btoa(String.fromCharCode(...combined));
-};
-
-const decryptData = async (encryptedBase64: string): Promise<string> => {
-    const key = await getEncryptionKey();
-
-    const combined = Uint8Array.from(atob(encryptedBase64), (c) =>
-        c.charCodeAt(0),
-    );
-
-    const iv = combined.slice(0, 12);
-    const encryptedData = combined.slice(12);
-
-    const decryptedData = await crypto.subtle.decrypt(
-        {
-            name: "AES-GCM",
-            iv: iv,
-        },
-        key,
-        encryptedData,
-    );
-
-    const dec = new TextDecoder();
-    return dec.decode(decryptedData);
-};
-
 export default function App() {
     const [ui, setUi] = useState<UIState | null>(null);
     const [configData, setConfigData] = useState<ConfigData | null>(null);
@@ -165,9 +86,6 @@ export default function App() {
     const [entryGrantedData, setEntryGrantedData] =
         useState<EntryGrantedData | null>(null);
     const [idleData, setidleData] = useState<IdleData | null>(null);
-    const [configNames, setConfigNames] = useState<string[]>([]);
-    const [posNames, setPosNames] = useState<string[]>([]);
-    const [showConfigSelection, setShowConfigSelection] = useState(false);
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     const wsRef = useRef<WebSocket | null>(null);
@@ -180,40 +98,40 @@ export default function App() {
                 baseDir: BaseDirectory.AppConfig,
                 recursive: true,
             }).catch(() => {});
-            const encryptedConfig = await encryptData(JSON.stringify(config));
-
-            await writeTextFile("config.enc", encryptedConfig, {
+            const configText = `location_name=${config.locationName}\npos_name=${config.posName}\n`;
+            await writeTextFile("config.txt", configText, {
                 baseDir: BaseDirectory.AppConfig,
             });
+            return { success: true };
         } catch (error) {
             console.error("Error saving config:", error);
+            return { success: false, message: "Failed to save configuration" };
         }
     };
 
     const loadConfigFromFile = async (): Promise<SavedConfig | null> => {
         try {
-            const encryptedConfig = await readTextFile("config.enc", {
+            const configText = await readTextFile("config.txt", {
                 baseDir: BaseDirectory.AppConfig,
             });
-
-            const decryptedConfig = await decryptData(encryptedConfig);
-            return JSON.parse(decryptedConfig) as SavedConfig;
+            const lines = configText.split(/\r?\n/);
+            const values = lines.reduce<Record<string, string>>((acc, line) => {
+                const [rawKey, ...rawValue] = line.split("=");
+                if (rawKey) {
+                    acc[rawKey.trim()] = rawValue.join("=").trim();
+                }
+                return acc;
+            }, {});
+            if (!values.location_name || !values.pos_name) {
+                return null;
+            }
+            return {
+                locationName: values.location_name,
+                posName: values.pos_name,
+            };
         } catch (error) {
-            console.log(
-                "No saved config found or error reading config:",
-                error,
-            );
+            console.log("No saved config found or error reading config:", error);
             return null;
-        }
-    };
-
-    const deleteConfigFile = async () => {
-        try {
-            await remove("config.enc", {
-                baseDir: BaseDirectory.AppConfig,
-            });
-        } catch (error) {
-            console.log("Error deleting config file:", error);
         }
     };
 
@@ -223,32 +141,13 @@ export default function App() {
             const savedConfig = await loadConfigFromFile();
 
             if (savedConfig) {
-                const setupResult = await handleDatabaseSetup(
-                    savedConfig.username,
-                    savedConfig.password,
-                    savedConfig.database,
-                    savedConfig.serverIp || "127.0.0.1",
-                    true,
-                );
-
-                if (setupResult.success) {
-                    const selectResult = await handleConfigSelection(
-                        savedConfig.configName,
-                        savedConfig.posName,
-                    );
-
-                    if (!selectResult.success) {
-                        console.error(
-                            "Auto-config selection failed, clearing saved config",
-                        );
-                        await deleteConfigFile();
-                        setIsLoading(false);
-                    }
-                } else {
-                    console.error("Auto-setup failed, clearing saved config");
-                    await deleteConfigFile();
-                    setIsLoading(false);
-                }
+                setConfigData({
+                    name: savedConfig.locationName,
+                    pos_name: savedConfig.posName,
+                });
+                initializeWebSocket();
+                setUi("welcome");
+                setIsLoading(false);
             } else {
                 setIsLoading(false);
             }
@@ -257,139 +156,16 @@ export default function App() {
         initializeApp();
     }, []);
 
-    const handleDatabaseSetup = async (
-        username: string,
-        password: string,
-        database: string,
-        serverIp: string,
-        skipSelection = false,
-    ) => {
-        try {
-            const response = await fetch("http://127.0.0.1:14221/setup", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ username, password, database, server_ip: serverIp }),
-            });
-
-            const result = await response.json();
-
-            if (result.success) {
-                // Store the config and pos names for selection
-                setConfigNames(result.config_names || []);
-                setPosNames(result.pos_names || []);
-                if (!skipSelection) {
-                    setShowConfigSelection(true);
-                }
-                return { success: true };
-            } else {
-                return { success: false, message: result.message };
-            }
-        } catch (error) {
-            return {
-                success: false,
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : "Connection failed",
-            };
-        }
-    };
-
-    const handleConfigSelection = async (
-        configName: string,
-        posName: string,
-    ) => {
-        try {
-            const response = await fetch(
-                "http://127.0.0.1:14221/select-config",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        config_name: configName,
-                        pos_name: posName,
-                    }),
-                },
-            );
-
-            const result = await response.json();
-
-            if (result.success) {
-                // Set config data immediately
-                setConfigData({
-                    name: configName,
-                    pos_name: posName,
-                });
-                setShowConfigSelection(false);
-                setIsLoading(false);
-
-                // Initialize WebSocket after config selection
-                initializeWebSocket();
-                // Navigate to welcome screen
-                setUi("welcome");
-                return { success: true };
-            } else {
-                return { success: false, message: result.message };
-            }
-        } catch (error) {
-            return {
-                success: false,
-                message:
-                    error instanceof Error ? error.message : "Selection failed",
-            };
-        }
-    };
-
     const handleDatabaseSetupWrapper = async (
-        username: string,
-        password: string,
-        database: string,
-        serverIp: string,
-    ) => {
-        const result = await handleDatabaseSetup(
-            username,
-            password,
-            database,
-            serverIp,
-        );
-
-        if (result.success) {
-            (window as any).__tempCredentials = {
-                username,
-                password,
-                database,
-                serverIp,
-            };
-        }
-
-        return result;
-    };
-
-    const handleConfigSelectionWrapper = async (
-        configName: string,
+        locationName: string,
         posName: string,
     ) => {
-        const result = await handleConfigSelection(configName, posName);
-
+        const result = await saveConfigToFile({ locationName, posName });
         if (result.success) {
-            const tempCreds = (window as any).__tempCredentials;
-            if (tempCreds) {
-                await saveConfigToFile({
-                    username: tempCreds.username,
-                    password: tempCreds.password,
-                    database: tempCreds.database,
-                    serverIp: tempCreds.serverIp,
-                    configName,
-                    posName,
-                });
-                delete (window as any).__tempCredentials;
-            }
+            setConfigData({ name: locationName, pos_name: posName });
+            initializeWebSocket();
+            setUi("welcome");
         }
-
         return result;
     };
 
@@ -532,12 +308,6 @@ export default function App() {
                     {ui === null && <Welcome />}
                     <Footer data={configData} />
                 </>
-            ) : showConfigSelection ? (
-                <ConfigSelection
-                    configNames={configNames}
-                    posNames={posNames}
-                    onSelect={handleConfigSelectionWrapper}
-                />
             ) : (
                 <DatabaseSetup onSetup={handleDatabaseSetupWrapper} />
             )}
