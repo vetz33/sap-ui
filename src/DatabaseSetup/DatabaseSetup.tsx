@@ -1,13 +1,14 @@
 import { useState } from "react";
 
 interface DatabaseSetupProps {
-    onSetup: (username: string, password: string, database: string) => Promise<{ success: boolean; message?: string }>;
+    onSetup: (username: string, password: string, database: string, serverIp: string) => Promise<{ success: boolean; message?: string }>;
 }
 
 export default function DatabaseSetup({ onSetup }: DatabaseSetupProps) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [database, setDatabase] = useState("");
+    const [serverIp, setServerIp] = useState("127.0.0.1");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -16,7 +17,7 @@ export default function DatabaseSetup({ onSetup }: DatabaseSetupProps) {
         setError("");
         setLoading(true);
 
-        const result = await onSetup(username, password, database);
+        const result = await onSetup(username, password, database, serverIp);
 
         if (!result.success) {
             setError(result.message || "Failed to connect to database");
@@ -34,6 +35,22 @@ export default function DatabaseSetup({ onSetup }: DatabaseSetupProps) {
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                    <label htmlFor="serverIp" className="block text-sm font-medium text-gray-700 mb-1">
+                        Server IP
+                    </label>
+                    <input
+                        id="serverIp"
+                        type="text"
+                        value={serverIp}
+                        onChange={(e) => setServerIp(e.target.value)}
+                        required
+                        disabled={loading}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition disabled:bg-gray-100 disabled:cursor-not-allowed"
+                        placeholder="127.0.0.1"
+                    />
+                </div>
+
                 <div>
                     <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
                         Username
@@ -108,7 +125,7 @@ export default function DatabaseSetup({ onSetup }: DatabaseSetupProps) {
             </form>
 
             <p className="mt-4 text-xs text-gray-500 text-center">
-                Make sure your MySQL server is running on localhost
+                Make sure your MySQL server is reachable from this machine
             </p>
         </div>
     );

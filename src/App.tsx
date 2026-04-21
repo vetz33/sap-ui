@@ -45,6 +45,7 @@ type ConfigData = {
 };
 
 type SavedConfig = {
+    serverIp?: string;
     username: string;
     password: string;
     database: string;
@@ -226,6 +227,7 @@ export default function App() {
                     savedConfig.username,
                     savedConfig.password,
                     savedConfig.database,
+                    savedConfig.serverIp || "127.0.0.1",
                     true,
                 );
 
@@ -259,6 +261,7 @@ export default function App() {
         username: string,
         password: string,
         database: string,
+        serverIp: string,
         skipSelection = false,
     ) => {
         try {
@@ -267,7 +270,7 @@ export default function App() {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ username, password, database }),
+                body: JSON.stringify({ username, password, database, server_ip: serverIp }),
             });
 
             const result = await response.json();
@@ -345,14 +348,21 @@ export default function App() {
         username: string,
         password: string,
         database: string,
+        serverIp: string,
     ) => {
-        const result = await handleDatabaseSetup(username, password, database);
+        const result = await handleDatabaseSetup(
+            username,
+            password,
+            database,
+            serverIp,
+        );
 
         if (result.success) {
             (window as any).__tempCredentials = {
                 username,
                 password,
                 database,
+                serverIp,
             };
         }
 
@@ -372,6 +382,7 @@ export default function App() {
                     username: tempCreds.username,
                     password: tempCreds.password,
                     database: tempCreds.database,
+                    serverIp: tempCreds.serverIp,
                     configName,
                     posName,
                 });

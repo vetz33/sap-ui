@@ -23,6 +23,7 @@ struct SetupPayload {
     username: String,
     password: String,
     database: String,
+    server_ip: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -126,8 +127,8 @@ async fn setup_database_post(
     Json(payload): Json<SetupPayload>,
 ) -> AxumJson<Value> {
     let database_url = format!(
-        "mysql://{}:{}@localhost/{}",
-        payload.username, payload.password, payload.database
+        "mysql://{}:{}@{}/{}",
+        payload.username, payload.password, payload.server_ip, payload.database
     );
 
     match MySqlPoolOptions::new()
